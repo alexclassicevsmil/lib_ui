@@ -30,7 +30,9 @@ Separator::Separator(
 	) | rpl::on_next([=] {
 		Painter p(this);
 
-		PaintGlassFill(p, this, QRect(0, 0, width(), _height), _bg->c);
+		if (!GlassActive()) {
+			p.fillRect(0, 0, width(), _height, _bg);
+		}
 		p.fillRect(
 			_padding.left(),
 			_padding.top(),

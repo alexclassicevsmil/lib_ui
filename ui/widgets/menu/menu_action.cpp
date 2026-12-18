@@ -97,14 +97,23 @@ void Action::paintEvent(QPaintEvent *e) {
 }
 
 void Action::paintBackground(QPainter &p, bool selected) {
-	if (selected && _st.itemBgOver->c.alpha() < 255) {
-		PaintGlassFill(p, this, QRect(0, 0, width(), _height), _st.itemBg->c);
+	if (GlassActive()) {
+		// The menu itself is glass, only the hovered item is denser.
+		if (selected) {
+			PaintGlassFill(
+				p,
+				this,
+				QRect(0, 0, width(), _height),
+				_st.itemBgOver->c);
+		}
+		return;
 	}
-	PaintGlassFill(
-		p,
-		this,
+	if (selected && _st.itemBgOver->c.alpha() < 255) {
+		p.fillRect(0, 0, width(), _height, _st.itemBg);
+	}
+	p.fillRect(
 		QRect(0, 0, width(), _height),
-		(selected ? _st.itemBgOver : _st.itemBg)->c);
+		selected ? _st.itemBgOver : _st.itemBg);
 }
 
 void Action::paintText(Painter &p) {
