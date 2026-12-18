@@ -27,6 +27,9 @@ public:
 
 void registerModule(ModuleBase *module);
 
+// Every corner radius of the style files goes through this.
+[[nodiscard]] int ScaleRadius(int value);
+
 [[nodiscard]] QColor EnsureContrast(const QColor &over, const QColor &under);
 void EnsureContrast(ColorData &over, const ColorData &under);
 

@@ -10,6 +10,7 @@
 #include "ui/painter.h"
 #include "styles/style_basic.h"
 #include "styles/palette.h"
+#include "base/options.h"
 
 #include <QtGui/QPainter>
 
@@ -29,6 +30,13 @@ auto PaletteVersion = 0;
 auto ShortAnimationRunning = rpl::variable<bool>(false);
 auto RunningShortAnimations = 0;
 
+base::options::option<int> CornerRadiusOption({
+	.id = "ui-corner-radius",
+	.name = "Corner radius",
+	.description = "Roundness of corners in percent, after restart.",
+	.defaultValue = 100,
+});
+
 [[nodiscard]] std::vector<internal::ModuleBase*> &StyleModules() {
 	static auto result = std::vector<internal::ModuleBase*>();
 	return result;
@@ -44,6 +52,14 @@ void StartModules(int scale) {
 
 void registerModule(ModuleBase *module) {
 	StyleModules().push_back(module);
+}
+
+int ScaleRadius(int value) {
+	const auto percent = std::clamp(CornerRadiusOption.value(), 0, 250);
+	if (percent == 100 || value <= 0) {
+		return value;
+	}
+	return std::max(1, int(std::lround(value * percent / 100.)));
 }
 
 void StartShortAnimation() {
