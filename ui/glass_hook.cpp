@@ -1,9 +1,12 @@
 #include "ui/glass_hook.h"
 
 #include <QtGui/QPainter>
+#include <QtWidgets/QWidget>
 
 namespace Ui {
 namespace {
+
+constexpr auto kSurfaceProperty = "glassSurface";
 
 GlassHooks &Hooks() {
 	static auto result = GlassHooks();
@@ -18,6 +21,24 @@ void SetGlassHooks(GlassHooks hooks) {
 
 bool GlassActive() {
 	return Hooks().fill != nullptr;
+}
+
+void MarkGlassSurface(not_null<QWidget*> widget) {
+	widget->setProperty(kSurfaceProperty, true);
+}
+
+bool OverGlass(not_null<const QWidget*> widget) {
+	if (!GlassActive()) {
+		return false;
+	}
+	for (auto parent = widget->parentWidget();
+		parent;
+		parent = parent->parentWidget()) {
+		if (parent->property(kSurfaceProperty).toBool()) {
+			return true;
+		}
+	}
+	return false;
 }
 
 void PaintGlassFill(

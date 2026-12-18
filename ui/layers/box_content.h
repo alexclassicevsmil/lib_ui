@@ -117,6 +117,8 @@ class BoxContent : public RpWidget {
 public:
 	BoxContent() {
 		setAttribute(Qt::WA_OpaquePaintEvent);
+		// Rows inside do not cover the glass of the box (see glass_hook.h).
+		setProperty("glassSurface", true);
 	}
 
 	QAccessible::Role accessibilityRole() override {

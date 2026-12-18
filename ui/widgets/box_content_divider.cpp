@@ -6,6 +6,8 @@
 //
 #include "ui/widgets/box_content_divider.h"
 
+#include "ui/glass_hook.h"
+
 #include "styles/style_layers.h"
 #include "styles/style_widgets.h"
 #include "styles/palette.h"
@@ -29,7 +31,11 @@ BoxContentDivider::BoxContentDivider(
 void BoxContentDivider::paintEvent(QPaintEvent *e) {
 	QPainter p(this);
 
-	p.fillRect(e->rect(), _st.bg);
+	if (OverGlass(this)) {
+		PaintGlassFill(p, this, e->rect(), _st.bg->c);
+	} else {
+		p.fillRect(e->rect(), _st.bg);
+	}
 	if (_parts & RectPart::Top) {
 		paintTop(p);
 	}

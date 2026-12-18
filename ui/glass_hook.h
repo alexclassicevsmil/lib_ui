@@ -32,6 +32,11 @@ void SetGlassHooks(GlassHooks hooks);
 
 [[nodiscard]] bool GlassActive();
 
+// A surface that paints glass marks itself, so that rows inside it
+// do not cover the glass with opaque backgrounds of their own.
+void MarkGlassSurface(not_null<QWidget*> widget);
+[[nodiscard]] bool OverGlass(not_null<const QWidget*> widget);
+
 // Glass if enabled, plain color otherwise.
 void PaintGlassFill(
 	QPainter &p,

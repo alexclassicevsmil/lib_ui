@@ -13,6 +13,7 @@
 #include "ui/text/text_utilities.h"
 #include "ui/widgets/checkbox.h"
 #include "ui/painter.h"
+#include "ui/glass_hook.h"
 #include "ui/rect.h"
 #include "ui/qt_object_factory.h"
 #include "ui/round_rect.h"
@@ -983,6 +984,15 @@ void SettingsButton::paintEvent(QPaintEvent *e) {
 }
 
 void SettingsButton::paintBg(Painter &p, const QRect &rect, bool over) const {
+	if (OverGlass(this)) {
+		// The glass is already under the row, only hover is painted.
+		if (over) {
+			auto color = _st.textBgOver->c;
+			color.setAlphaF(color.alphaF() * 0.7);
+			p.fillRect(rect, color);
+		}
+		return;
+	}
 	p.fillRect(rect, over ? _st.textBgOver : _st.textBg);
 }
 
