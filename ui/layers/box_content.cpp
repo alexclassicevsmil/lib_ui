@@ -5,6 +5,7 @@
 // https://github.com/desktop-app/legal/blob/master/LEGAL
 //
 #include "ui/layers/box_content.h"
+#include "ui/glass_hook.h"
 
 #include "ui/widgets/buttons.h"
 #include "ui/widgets/scroll_area.h"
@@ -453,7 +454,7 @@ void BoxContent::paintEvent(QPaintEvent *e) {
 	if (testAttribute(Qt::WA_OpaquePaintEvent)) {
 		const auto &color = getDelegate()->style().bg;
 		for (const auto &rect : e->region()) {
-			p.fillRect(rect, color);
+			PaintGlassFill(p, this, rect, color->c);
 		}
 	}
 }

@@ -6,6 +6,8 @@
 //
 #include "ui/widgets/popup_menu.h"
 
+#include "ui/glass_hook.h"
+
 #include "base/platform/base_platform_info.h"
 #include "base/invoke_queued.h"
 #include "base/weak_qptr.h"
@@ -228,6 +230,7 @@ void PopupMenu::updateRoundingOverlay() {
 		if (!_grabbingForPanelAnimation) {
 			p.setCompositionMode(QPainter::CompositionMode_SourceOver);
 			_boxShadow.paint(p, _inner, _st.radius);
+			PaintGlassOutline(p, _inner, _st.radius, _st.menu.itemBg->c);
 		}
 	}, _roundingOverlay->lifetime());
 
@@ -889,7 +892,7 @@ QImage PopupMenu::grabForPanelAnimation() {
 	{
 		QPainter p(&result);
 		_grabbingForPanelAnimation = true;
-		p.fillRect(_inner, _st.menu.itemBg);
+		PaintGlassFill(p, this, _inner, _st.menu.itemBg->c);
 		for (const auto child : children()) {
 			if (const auto widget = qobject_cast<QWidget*>(child)) {
 				// Submenus are windows of their own, they are not a part
@@ -1195,10 +1198,10 @@ void PopupMenu::setupMenuWidget() {
 			_st.scrollPadding.bottom()));
 		auto p = QPainter(paddingWrap);
 		if (!top.isEmpty()) {
-			p.fillRect(top, _st.menu.itemBg);
+			PaintGlassFill(p, paddingWrap, top, _st.menu.itemBg->c);
 		}
 		if (!bottom.isEmpty()) {
-			p.fillRect(bottom, _st.menu.itemBg);
+			PaintGlassFill(p, paddingWrap, bottom, _st.menu.itemBg->c);
 		}
 	}, paddingWrap->lifetime());
 
@@ -1396,7 +1399,11 @@ void PopupMenu::swapStashed(SwitchDirection direction) {
 			return;
 		}
 		auto p = QPainter(raw->overlay.data());
-		p.fillRect(raw->overlay->rect(), _st.menu.itemBg);
+		PaintGlassFill(
+			p,
+			raw->overlay.data(),
+			raw->overlay->rect(),
+			_st.menu.itemBg->c);
 
 		const auto progress = raw->animation.value(1.);
 		const auto dir = (raw->direction == SwitchDirection::LeftToRight)

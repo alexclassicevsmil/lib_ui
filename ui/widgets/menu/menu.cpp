@@ -10,6 +10,7 @@
 #include "ui/widgets/menu/menu_item_base.h"
 #include "ui/widgets/menu/menu_separator.h"
 #include "ui/widgets/scroll_area.h"
+#include "ui/glass_hook.h"
 #include "styles/style_widgets.h"
 
 #include <QtGui/QtEvents>
@@ -54,7 +55,8 @@ void Menu::init() {
 
 	paintRequest(
 	) | rpl::on_next([=](const QRect &clip) {
-		QPainter(this).fillRect(clip, _st.itemBg);
+		auto p = QPainter(this);
+		PaintGlassFill(p, this, clip, _st.itemBg->c);
 	}, lifetime());
 
 	positionValue(

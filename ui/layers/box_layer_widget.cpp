@@ -10,6 +10,7 @@
 #include "ui/widgets/buttons.h"
 #include "ui/widgets/labels.h"
 #include "ui/painter.h"
+#include "ui/glass_hook.h"
 #include "base/timer.h"
 #include "styles/style_layers.h"
 #include "styles/palette.h"
@@ -133,10 +134,22 @@ void BoxLayerWidget::paintEvent(QPaintEvent *e) {
 	Painter p(this);
 
 	const auto clip = e->rect();
-	const auto paintTopRounded = !(_customCornersFilling & RectPart::FullTop)
+	if (GlassActive() && !_customCornersFilling) {
+		p.setRenderHint(QPainter::Antialiasing);
+		auto path = QPainterPath();
+		path.addRoundedRect(QRectF(rect()), st::boxRadius, st::boxRadius);
+		p.setClipPath(path);
+		PaintGlassFill(p, this, rect(), st().bg->c);
+		p.setClipping(false);
+		PaintGlassOutline(p, rect(), st::boxRadius, st().bg->c);
+		p.setRenderHint(QPainter::Antialiasing, false);
+	}
+	const auto glass = GlassActive() && !_customCornersFilling;
+	const auto paintTopRounded = !glass
+		&& !(_customCornersFilling & RectPart::FullTop)
 		&& clip.intersects(QRect(0, 0, width(), st::boxRadius));
-	const auto paintBottomRounded = !(_customCornersFilling
-		& RectPart::FullBottom)
+	const auto paintBottomRounded = !glass
+		&& !(_customCornersFilling & RectPart::FullBottom)
 		&& clip.intersects(
 			QRect(0, height() - st::boxRadius, width(), st::boxRadius));
 	if (paintTopRounded || paintBottomRounded) {
@@ -146,7 +159,7 @@ void BoxLayerWidget::paintEvent(QPaintEvent *e) {
 	}
 	const auto other = e->region().intersected(
 		QRect(0, st::boxRadius, width(), height() - 2 * st::boxRadius));
-	if (!other.isEmpty()) {
+	if (!other.isEmpty() && !glass) {
 		for (const auto &rect : other) {
 			p.fillRect(rect, st().bg);
 		}

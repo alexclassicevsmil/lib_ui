@@ -8,6 +8,7 @@
 
 #include "ui/widgets/labels.h"
 #include "ui/qt_object_factory.h"
+#include "ui/glass_hook.h"
 
 namespace Ui::Menu {
 
@@ -82,7 +83,11 @@ int MultilineAction::contentHeight() const {
 void MultilineAction::paintEvent(QPaintEvent *e) {
 	auto p = QPainter(this);
 	const auto selected = isSelected();
-	p.fillRect(rect(), selected ? _st.itemBgOver : _st.itemBg);
+	PaintGlassFill(
+		p,
+		this,
+		rect(),
+		(selected ? _st.itemBgOver : _st.itemBg)->c);
 	RippleButton::paintRipple(p, 0, 0);
 	if (const auto icon = (selected ? _iconOver : _icon)) {
 		icon->paint(p, _st.itemIconPosition, width());

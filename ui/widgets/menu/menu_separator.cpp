@@ -7,6 +7,7 @@
 #include "ui/widgets/menu/menu_separator.h"
 
 #include "ui/painter.h"
+#include "ui/glass_hook.h"
 #include "styles/style_widgets.h"
 
 namespace Ui::Menu {
@@ -29,7 +30,7 @@ Separator::Separator(
 	) | rpl::on_next([=] {
 		Painter p(this);
 
-		p.fillRect(0, 0, width(), _height, _bg);
+		PaintGlassFill(p, this, QRect(0, 0, width(), _height), _bg->c);
 		p.fillRect(
 			_padding.left(),
 			_padding.top(),

@@ -262,6 +262,8 @@ PRIVATE
     ui/widgets/menu/menu_separator.h
     ui/widgets/menu/menu_toggle.cpp
     ui/widgets/menu/menu_toggle.h
+    ui/glass_hook.cpp
+    ui/glass_hook.h
     ui/widgets/elastic_scroll.cpp
     ui/widgets/elastic_scroll.h
     ui/widgets/kinetic_scroller.cpp

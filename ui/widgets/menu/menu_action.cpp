@@ -8,6 +8,7 @@
 
 #include "ui/effects/ripple_animation.h"
 #include "ui/painter.h"
+#include "ui/glass_hook.h"
 
 #include <QtGui/QtEvents>
 
@@ -97,11 +98,13 @@ void Action::paintEvent(QPaintEvent *e) {
 
 void Action::paintBackground(QPainter &p, bool selected) {
 	if (selected && _st.itemBgOver->c.alpha() < 255) {
-		p.fillRect(0, 0, width(), _height, _st.itemBg);
+		PaintGlassFill(p, this, QRect(0, 0, width(), _height), _st.itemBg->c);
 	}
-	p.fillRect(
+	PaintGlassFill(
+		p,
+		this,
 		QRect(0, 0, width(), _height),
-		selected ? _st.itemBgOver : _st.itemBg);
+		(selected ? _st.itemBgOver : _st.itemBg)->c);
 }
 
 void Action::paintText(Painter &p) {
