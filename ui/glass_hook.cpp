@@ -2,6 +2,7 @@
 
 #include <QtGui/QPainter>
 #include <QtWidgets/QWidget>
+#include <QtCore/QVariant>
 
 namespace Ui {
 namespace {
